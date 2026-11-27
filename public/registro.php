@@ -30,20 +30,12 @@ if (es_post()) {
     }
 
     if (!$errores) {
-        try {
-            $consulta = $pdo->prepare('INSERT INTO usuarios (nombre, email, password_hash) VALUES (?, ?, ?)');
-            $consulta->execute([$nombre, $email, password_hash($clave, PASSWORD_DEFAULT)]);
+        $consulta = $pdo->prepare('INSERT INTO usuarios (nombre, email, password_hash) VALUES (?, ?, ?)');
+        $consulta->execute([$nombre, $email, password_hash($clave, PASSWORD_DEFAULT)]);
 
-            iniciar_sesion(['id' => $pdo->lastInsertId(), 'nombre' => $nombre, 'rol' => 'cliente']);
-            avisar("Cuenta creada. Hola, $nombre.");
-            redirigir(carrito() ? 'carrito.php' : '');
-        } catch (PDOException $error) {
-            // Por si se envía el formulario dos veces seguidas: el UNIQUE del email salta aquí
-            if (($error->errorInfo[1] ?? null) !== 1062) {
-                throw $error;
-            }
-            $errores['email'] = 'Ya hay una cuenta con ese email.';
-        }
+        iniciar_sesion(['id' => $pdo->lastInsertId(), 'nombre' => $nombre, 'rol' => 'cliente']);
+        avisar("Cuenta creada. Hola, $nombre.");
+        redirigir(carrito() ? 'carrito.php' : '');
     }
 }
 

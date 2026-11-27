@@ -13,7 +13,7 @@
 
 <header class="cabecera">
     <div class="contenedor cabecera__fila">
-        <a class="marca" href="<?= e(url()) ?>">Surco <span>discos</span></a>
+        <a class="marca" href="<?= e(url()) ?>">Surco Discos</a>
         <nav aria-label="Principal">
             <ul class="menu">
                 <li><a href="<?= e(url()) ?>">Catálogo</a></li>

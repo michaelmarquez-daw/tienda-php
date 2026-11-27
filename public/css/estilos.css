@@ -1,4 +1,4 @@
-/* Surco Discos: papel, tinta y un solo color de acento (rojo óxido) */
+/* Estilos de la tienda (parte pública y panel de admin) */
 
 :root {
     --papel: #f3eee4;
@@ -103,7 +103,7 @@ a:hover {
 /* Cabecera y pie */
 
 .cabecera {
-    border-bottom: 3px double var(--tinta);
+    border-bottom: 1px solid var(--linea);
     margin-bottom: 2rem;
 }
 
@@ -119,18 +119,9 @@ a:hover {
 
 .marca {
     font-family: var(--serif);
-    font-size: 1.9rem;
-    letter-spacing: .12em;
-    text-transform: uppercase;
+    font-weight: bold;
+    font-size: 1.6rem;
     text-decoration: none;
-}
-
-.marca span {
-    font-size: 1.1rem;
-    font-style: italic;
-    letter-spacing: 0;
-    text-transform: none;
-    color: var(--acento);
 }
 
 .menu {

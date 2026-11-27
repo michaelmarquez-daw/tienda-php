@@ -9,6 +9,5 @@ EXPLICACION.md
 Thumbs.db
 .DS_Store
 
-# Logs y restos de pruebas
+# Logs
 *.log
-cookies*.txt
