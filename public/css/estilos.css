@@ -12,6 +12,8 @@
     --serif: Georgia, "Times New Roman", serif;
     --sans: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
     --mono: ui-monospace, Consolas, "Courier New", monospace;
+    /* Alto mínimo de lo que se pulsa con el dedo */
+    --toque: 44px;
 }
 
 *,
@@ -20,13 +22,22 @@
     box-sizing: border-box;
 }
 
+/* Columna de cabecera, contenido y pie: así el pie se queda abajo en las páginas cortas */
 body {
     margin: 0;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
     background: var(--papel);
     color: var(--tinta);
     font-family: var(--sans);
     font-size: 1rem;
     line-height: 1.5;
+}
+
+main {
+    flex: 1 0 auto;
+    width: 100%;
 }
 
 img {
@@ -40,6 +51,12 @@ h2 {
     font-family: var(--serif);
     font-weight: normal;
     line-height: 1.2;
+    /* Reparte las palabras entre las líneas para que no quede una sola al final */
+    text-wrap: balance;
+}
+
+p {
+    text-wrap: pretty;
 }
 
 h1 {
@@ -86,6 +103,8 @@ a:hover {
     z-index: 10;
 }
 
+/* Visible solo para lectores de pantalla. Ojo: es position absolute, así que
+   el contenedor tiene que tener position relative o se sale de él (pasaba en el carrito). */
 .oculto {
     position: absolute;
     width: 1px;
@@ -100,6 +119,23 @@ a:hover {
     font-size: .95rem;
 }
 
+/* Zonas pulsables de 44 px de alto como mínimo: enlaces sueltos y botones con pinta de enlace.
+   Los enlaces dentro de un párrafo se quedan como están. */
+.menu a,
+.menu .boton-enlace,
+.menu-admin a,
+.miga a,
+.quitar-filtros,
+.tabla .boton-enlace,
+.acciones a,
+.acciones-carrito a:not(.boton),
+.acciones-form a,
+.acciones-resumen a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--toque);
+}
+
 /* Cabecera y pie */
 
 .cabecera {
@@ -110,14 +146,17 @@ a:hover {
 .cabecera__fila {
     display: flex;
     flex-wrap: wrap;
-    align-items: baseline;
+    align-items: center;
     justify-content: space-between;
-    gap: .5rem 2rem;
-    padding-top: 1.2rem;
-    padding-bottom: .9rem;
+    gap: 0 2rem;
+    padding-top: .6rem;
+    padding-bottom: .4rem;
 }
 
 .marca {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--toque);
     font-family: var(--serif);
     font-weight: bold;
     font-size: 1.6rem;
@@ -127,7 +166,7 @@ a:hover {
 .menu {
     display: flex;
     flex-wrap: wrap;
-    gap: .25rem 1.25rem;
+    gap: 0 1.25rem;
     list-style: none;
     margin: 0;
     padding: 0;
@@ -142,6 +181,14 @@ a:hover {
 .menu a:hover,
 .menu .boton-enlace:hover {
     text-decoration: underline;
+}
+
+/* La página en la que estás: subrayado grueso con el color de acento */
+.menu [aria-current="page"],
+.menu-admin [aria-current="page"] {
+    text-decoration: underline;
+    text-decoration-color: var(--acento);
+    text-decoration-thickness: 2px;
 }
 
 .pie {
@@ -172,6 +219,11 @@ a:hover {
     color: var(--papel);
 }
 
+.boton:disabled {
+    cursor: wait;
+    opacity: .7;
+}
+
 .boton--acento {
     background: var(--acento);
     border-color: var(--acento);
@@ -182,8 +234,10 @@ a:hover {
     border-color: var(--acento-oscuro);
 }
 
+/* Más bajito de letra, pero igual de fácil de pulsar */
 .boton--peque {
-    padding: .25rem .6rem;
+    min-height: var(--toque);
+    padding: .25rem .8rem;
     font-size: .85rem;
 }
 
@@ -197,6 +251,10 @@ a:hover {
     text-decoration-color: var(--acento);
     text-underline-offset: 3px;
     cursor: pointer;
+}
+
+.tabla .boton-enlace {
+    padding-inline: .25rem;
 }
 
 .boton-enlace--peligro {
@@ -230,12 +288,17 @@ input[type="number"],
 select,
 textarea {
     width: 100%;
+    min-height: var(--toque);
     font: inherit;
-    padding: .5rem .6rem;
+    padding: .6rem .6rem;
     background: #fffdf8;
     color: var(--tinta);
     border: 1px solid var(--tinta-suave);
     border-radius: 2px;
+}
+
+select {
+    cursor: pointer;
 }
 
 input[aria-invalid="true"],
@@ -333,23 +396,32 @@ textarea[aria-invalid="true"] {
     display: block;
 }
 
-.ficha-mini img {
+/* La portada: el SVG con el título que pinta includes/portada.php (o una imagen si la hay) */
+.portada {
+    display: block;
+    width: 100%;
+    height: auto;
     border: 1px solid var(--tinta);
-    margin-bottom: .6rem;
 }
 
-.ficha-mini__artista {
-    display: block;
-    font-size: .75rem;
-    letter-spacing: .08em;
-    text-transform: uppercase;
-    color: var(--tinta-suave);
+.ficha-mini .portada {
+    margin-bottom: .6rem;
 }
 
 .ficha-mini__titulo {
     display: block;
     font-family: var(--serif);
     font-size: 1.1rem;
+}
+
+/* El artista va debajo del título, no encima */
+.ficha-mini__artista {
+    display: block;
+    margin-top: .1rem;
+    font-size: .8rem;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--tinta-suave);
 }
 
 .ficha-mini a:hover .ficha-mini__titulo,
@@ -395,7 +467,6 @@ textarea[aria-invalid="true"] {
 }
 
 .detalle__portada {
-    border: 1px solid var(--tinta);
     width: 100%;
 }
 
@@ -403,8 +474,12 @@ textarea[aria-invalid="true"] {
     max-width: 34rem;
 }
 
+.detalle__info h1 {
+    margin-bottom: .25rem;
+}
+
 .detalle__artista {
-    margin: 0;
+    margin: 0 0 1rem;
     font-size: .85rem;
     letter-spacing: .08em;
     text-transform: uppercase;
@@ -450,7 +525,10 @@ textarea[aria-invalid="true"] {
 
 /* Tablas: carrito y administración */
 
+/* position relative: así las etiquetas .oculto de dentro no se salen de la caja
+   (antes la página entera se podía mover de lado en el móvil) */
 .tabla-scroll {
+    position: relative;
     overflow-x: auto;
 }
 
@@ -507,8 +585,11 @@ textarea[aria-invalid="true"] {
     flex-shrink: 0;
 }
 
-.cantidad {
+/* input.cantidad y no solo .cantidad: si no, gana la regla de input[type="number"] (width 100%)
+   y en el móvil el campo se quedaba en 21 px */
+input.cantidad {
     width: 4.5rem;
+    flex-shrink: 0;
 }
 
 .acciones {
@@ -528,11 +609,19 @@ textarea[aria-invalid="true"] {
     margin-top: 1.5rem;
 }
 
+.acciones-carrito__entrar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .25rem 1rem;
+    margin: 0;
+}
+
 .menu-admin {
     display: flex;
     flex-wrap: wrap;
-    gap: .5rem 1.5rem;
-    padding: .6rem 1rem;
+    gap: 0 1.5rem;
+    padding: 0 1rem;
     margin-bottom: 1.5rem;
     background: var(--tinta);
 }
@@ -540,19 +629,26 @@ textarea[aria-invalid="true"] {
 .menu-admin a {
     color: var(--papel);
     font-size: .9rem;
+    text-decoration: none;
 }
 
 .menu-admin a:hover {
     color: #fff;
+    text-decoration: underline;
 }
 
-/* Pedidos */
+/* Pedidos y resumen antes de confirmar */
 
 .pedido {
     border-top: 2px solid var(--tinta);
     padding-top: .25rem;
     margin-bottom: 2rem;
     max-width: 640px;
+}
+
+/* Un poco de aire para que la raya del primer pedido no parezca un subrayado del h1 */
+h1 + .pedido {
+    margin-top: 1.5rem;
 }
 
 .pedido h2 {
@@ -564,6 +660,19 @@ textarea[aria-invalid="true"] {
 
 .pedido .nota {
     margin-top: .2rem;
+}
+
+.resumen {
+    max-width: 640px;
+    border-top: 2px solid var(--tinta);
+    margin-top: 1rem;
+}
+
+.acciones-resumen {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem 1.5rem;
 }
 
 .lineas {
@@ -591,7 +700,7 @@ textarea[aria-invalid="true"] {
 
 .estado {
     font-family: var(--sans);
-    font-size: .75rem;
+    font-size: .8rem;
     letter-spacing: .06em;
     text-transform: uppercase;
     padding: .1rem .45rem;
@@ -616,8 +725,9 @@ textarea[aria-invalid="true"] {
         gap: 1.5rem;
     }
 
+    /* Más pequeña en el móvil para que "Añadir al carrito" no quede tan abajo */
     .detalle__portada {
-        max-width: 320px;
+        max-width: 240px;
     }
 
     .fila-campos {
@@ -627,5 +737,63 @@ textarea[aria-invalid="true"] {
     .rejilla {
         grid-template-columns: repeat(2, 1fr);
         gap: 1.5rem 1rem;
+    }
+
+    /* Carrito en el móvil: cada disco es un bloque de dos columnas en vez de una fila de tabla.
+       Disco | precio, cantidad | subtotal y debajo "Quitar". La cabecera de la tabla no se ve,
+       así que el precio y el subtotal llevan su nombre encima (atributo data-etiqueta). */
+    .tabla--carrito,
+    .tabla--carrito tbody,
+    .tabla--carrito tfoot {
+        display: block;
+    }
+
+    .tabla--carrito thead {
+        display: none;
+    }
+
+    .tabla--carrito tbody tr {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: .5rem 1rem;
+        align-items: center;
+        padding: .75rem 0;
+        border-bottom: 1px solid var(--linea);
+    }
+
+    .tabla--carrito td {
+        border: 0;
+        padding: 0;
+    }
+
+    .tabla--carrito td.num::before {
+        content: attr(data-etiqueta);
+        display: block;
+        font-family: var(--sans);
+        font-size: .8rem;
+        color: var(--tinta-suave);
+    }
+
+    .tabla--carrito .celda-disco {
+        min-width: 0;
+    }
+
+    .tabla--carrito .en-linea {
+        flex-wrap: wrap;
+    }
+
+    .tabla--carrito tfoot tr {
+        display: flex;
+        justify-content: space-between;
+        padding: .75rem 0;
+    }
+
+    .tabla--carrito tfoot th,
+    .tabla--carrito tfoot td {
+        padding: 0;
+    }
+
+    .tabla--carrito tfoot td:empty {
+        display: none;
     }
 }

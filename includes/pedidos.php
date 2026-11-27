@@ -61,7 +61,7 @@ function lineas_de_pedidos(PDO $pdo, array $idsPedidos): array
 
     $huecos = implode(',', array_fill(0, count($idsPedidos), '?'));
     $consulta = $pdo->prepare(
-        "SELECT l.pedido_id, l.cantidad, l.precio_unitario, d.titulo, d.artista
+        "SELECT l.pedido_id, l.disco_id, l.cantidad, l.precio_unitario, d.titulo, d.artista
          FROM lineas_pedido l JOIN discos d ON d.id = l.disco_id
          WHERE l.pedido_id IN ($huecos)
          ORDER BY l.id"

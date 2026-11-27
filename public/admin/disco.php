@@ -13,6 +13,8 @@ if ($id !== null) {
     if (!$disco) {
         mostrar_error(404, 'Ese disco no existe.');
     }
+    // Para el h1: el título guardado, aunque luego el formulario vuelva con otro escrito
+    $tituloGuardado = $disco['titulo'];
 } else {
     $disco = [
         'titulo' => '', 'artista' => '', 'genero_id' => null, 'anio' => '',
@@ -42,7 +44,15 @@ if (es_post()) {
     }
 }
 
-$titulo = $id === null ? 'Nuevo disco' : 'Editar disco';
+$titulo = $id === null ? 'Nuevo disco' : "Editar «{$tituloGuardado}»";
+$seccion = $id === null ? 'admin-nuevo' : 'admin-editar';
+
+// El precio se enseña con coma, como en el resto de la tienda (el validador acepta coma o punto).
+// De la base de datos llega como texto "21.00"; si el formulario vuelve con errores puede ser un float.
+$precioCampo = is_float($disco['precio'])
+    ? number_format($disco['precio'], 2, ',', '')
+    : str_replace('.', ',', $disco['precio']);
+
 require RAIZ . '/includes/cabecera.php';
 require RAIZ . '/includes/menu-admin.php';
 ?>
@@ -87,7 +97,7 @@ require RAIZ . '/includes/menu-admin.php';
         </div>
         <div class="campo">
             <label for="precio">Precio (€)</label>
-            <input type="text" id="precio" name="precio" value="<?= e($disco['precio']) ?>" required inputmode="decimal"
+            <input type="text" id="precio" name="precio" value="<?= e($precioCampo) ?>" required inputmode="decimal"
                 <?= atributos_error($errores, 'precio') ?>>
             <?= mensaje_error($errores, 'precio') ?>
         </div>
@@ -102,7 +112,10 @@ require RAIZ . '/includes/menu-admin.php';
         <label for="portada">Portada</label>
         <select id="portada" name="portada" <?= atributos_error($errores, 'portada') ?>>
             <?php foreach ($portadas as $portada): ?>
-                <option value="<?= e($portada) ?>" <?= $disco['portada'] === $portada ? 'selected' : '' ?>><?= e($portada) ?></option>
+                <?php // La genérica se enseña con un nombre que se entiende, no con el nombre del archivo ?>
+                <option value="<?= e($portada) ?>" <?= $disco['portada'] === $portada ? 'selected' : '' ?>>
+                    <?= $portada === 'sin-portada.svg' ? 'Genérica (con el título del disco)' : e($portada) ?>
+                </option>
             <?php endforeach; ?>
         </select>
         <?= mensaje_error($errores, 'portada') ?>

@@ -26,6 +26,7 @@ $pedidos = $pdo->query(
 )->fetchAll();
 
 $titulo = 'Administración: pedidos';
+$seccion = 'admin-pedidos';
 require RAIZ . '/includes/cabecera.php';
 require RAIZ . '/includes/menu-admin.php';
 ?>

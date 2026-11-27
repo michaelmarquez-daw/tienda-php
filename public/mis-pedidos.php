@@ -9,6 +9,7 @@ $pedidos = $consulta->fetchAll();
 $lineas = lineas_de_pedidos($pdo, array_column($pedidos, 'id'));
 
 $titulo = 'Mis pedidos';
+$seccion = 'mis-pedidos';
 require RAIZ . '/includes/cabecera.php';
 ?>
 <h1>Mis pedidos</h1>
@@ -27,7 +28,7 @@ require RAIZ . '/includes/cabecera.php';
         <ul class="lineas">
             <?php foreach ($lineas[$pedido['id']] ?? [] as $linea): ?>
                 <li>
-                    <span><?= e($linea['cantidad']) ?> × <?= e($linea['titulo']) ?> <small>(<?= e($linea['artista']) ?>)</small></span>
+                    <span><?= e($linea['cantidad']) ?> × <a href="<?= e(url('disco.php?id=' . $linea['disco_id'])) ?>"><?= e($linea['titulo']) ?></a> <small>(<?= e($linea['artista']) ?>)</small></span>
                     <span><?= precio($linea['precio_unitario'] * $linea['cantidad']) ?></span>
                 </li>
             <?php endforeach; ?>

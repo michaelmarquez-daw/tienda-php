@@ -2,9 +2,15 @@
 
 Tienda online pequeña de discos de vinilo hecha con PHP sin frameworks y MySQL/MariaDB. Tiene catálogo con búsqueda y filtro por género, carrito, registro de clientes, pedidos con control de stock y un panel de administración para gestionar los discos y los pedidos.
 
-Los grupos y los discos son inventados, así que todos llevan la misma portada genérica.
+Los grupos y los discos son inventados, así que todos llevan la misma portada genérica: un vinilo dibujado en SVG con el título de cada disco escrito debajo.
 
 ![Catálogo de la tienda](docs/captura.png)
+
+Más capturas:
+
+- [Carrito con el aviso de stock](docs/carrito.png)
+- [Resumen del pedido antes de confirmarlo](docs/resumen.png)
+- [Alta de un disco con errores de validación](docs/admin-errores.png)
 
 ## Qué practico
 
@@ -68,7 +74,8 @@ También puedes crear una cuenta nueva desde "Crear cuenta".
 ### Qué probar
 
 - Buscar por título o artista y filtrar por género.
-- Añadir discos al carrito, cambiar cantidades y crear una cuenta para finalizar el pedido.
+- Añadir discos al carrito, cambiar cantidades y crear una cuenta para finalizar el pedido. Antes de crearlo sale un resumen con las líneas y el total, y el pedido solo se guarda al pulsar "Confirmar pedido".
+- Abrir el carrito en el móvil (o con la ventana estrecha): cada disco se apila en un bloque y no hace falta moverse de lado.
 - Dejar un disco en el carrito, ponerle el stock a 0 desde el panel (en otra ventana privada) y finalizar: sale un aviso y no se guarda nada del pedido.
 - Entrar como admin para dar de alta, editar o borrar discos y marcar pedidos como enviados.
 - Entrar como cliente en `/admin/`: tiene que dar un error 403.
@@ -85,10 +92,13 @@ También puedes crear una cuenta nueva desde "Crear cuenta".
 - El stock se descuenta con `UPDATE ... WHERE stock >= ?` dentro de la transacción. Si no se actualiza ninguna fila es que no queda stock: lanzo una excepción, se hace `rollBack` y no queda ni el pedido ni las líneas a medias. Con esta condición tampoco se vende de más aunque dos clientes compren a la vez la última unidad.
 - Las reglas (`UNIQUE`, claves foráneas, `CHECK`) las pone la base de datos y en PHP solo traduzco el error a un mensaje: el 1062 es un disco repetido y el 1451 un disco que ya está en algún pedido.
 - Los precios son `DECIMAL` y el total del pedido lo sumo en céntimos para no arrastrar errores de los `float`.
+- Finalizar el pedido tiene dos pasos: `finalizar.php` por GET solo enseña el resumen, y el pedido se crea con un POST que lleva `confirmar=1` y el token CSRF. Para el doble clic, un JavaScript pequeño desactiva el botón al enviar y, en el servidor, si al confirmar el carrito ya está vacío (el primer envío ya creó el pedido) se va a "Mis pedidos" sin crear otro.
+- El JavaScript de `public/js/formularios.js` es solo ayuda (la pregunta antes de borrar un disco y lo del doble clic). Todo funciona sin él.
 
 ## Lo que falta
 
 - No hay paginación: el catálogo saca todos los discos de golpe, que con 14 vale pero con cientos no.
 - El carrito está en la sesión, así que si cierras el navegador se pierde.
 - No hay límite de intentos en el login.
-- No se pueden subir portadas: de momento solo está la genérica de `public/img/portadas/`.
+- No se pueden subir portadas: de momento solo está la genérica de `public/img/portadas/`, que se dibuja con el título de cada disco.
+- No hay pago ni envío: el pedido se guarda en la base de datos y ya está.

@@ -13,6 +13,7 @@ require RAIZ . '/includes/auth.php';
 require RAIZ . '/includes/carrito.php';
 require RAIZ . '/includes/discos.php';
 require RAIZ . '/includes/pedidos.php';
+require RAIZ . '/includes/portada.php';
 
 session_set_cookie_params([
     'httponly' => true,

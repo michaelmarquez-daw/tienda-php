@@ -20,16 +20,18 @@ if (es_post()) {
         redirigir('carrito.php');
     }
 
+    $stock = (int) $disco['stock'];
+
     switch ($accion) {
         case 'anadir':
             $nuevaCantidad = carrito_cantidad($disco['id']) + max(1, $cantidad);
-            if ($disco['stock'] == 0) {
+            if ($stock === 0) {
                 avisar("«{$disco['titulo']}» está agotado.", 'error');
                 redirigir('disco.php?id=' . $disco['id']);
             }
-            if ($nuevaCantidad > $disco['stock']) {
-                $nuevaCantidad = (int) $disco['stock'];
-                avisar("Solo nos quedan {$disco['stock']} unidades de «{$disco['titulo']}». Te hemos puesto el máximo.", 'error');
+            if ($nuevaCantidad > $stock) {
+                $nuevaCantidad = $stock;
+                avisar("Solo nos quedan $stock unidades de «{$disco['titulo']}». Te hemos puesto el máximo.", 'error');
             } else {
                 avisar("Añadido «{$disco['titulo']}» al carrito.");
             }
@@ -37,14 +39,20 @@ if (es_post()) {
             break;
 
         case 'cambiar':
-            if ($disco['stock'] == 0) {
+            // Poner 0 y pulsar Actualizar es otra forma de quitarlo: se dice para que no sorprenda
+            if ($cantidad <= 0) {
+                carrito_quitar($disco['id']);
+                avisar("Quitado «{$disco['titulo']}» del carrito.");
+                break;
+            }
+            if ($stock === 0) {
                 carrito_quitar($disco['id']);
                 avisar("«{$disco['titulo']}» se ha agotado y lo hemos quitado del carrito.", 'error');
                 break;
             }
-            if ($cantidad > $disco['stock']) {
-                $cantidad = (int) $disco['stock'];
-                avisar("Solo nos quedan {$disco['stock']} unidades de «{$disco['titulo']}».", 'error');
+            if ($cantidad > $stock) {
+                $cantidad = $stock;
+                avisar("Solo nos quedan $stock unidades de «{$disco['titulo']}».", 'error');
             }
             carrito_poner($disco['id'], $cantidad);
             break;
@@ -58,6 +66,7 @@ $lineas = carrito_lineas($pdo);
 $total = array_sum(array_column($lineas, 'subtotal'));
 
 $titulo = 'Carrito';
+$seccion = 'carrito';
 require RAIZ . '/includes/cabecera.php';
 ?>
 <h1>Carrito</h1>
@@ -66,7 +75,8 @@ require RAIZ . '/includes/cabecera.php';
     <p>El carrito está vacío. <a href="<?= e(url()) ?>">Echa un vistazo al catálogo</a>.</p>
 <?php else: ?>
     <div class="tabla-scroll">
-        <table class="tabla">
+        <?php // tabla--carrito: en el móvil cada fila se apila (ver estilos.css) ?>
+        <table class="tabla tabla--carrito">
             <thead>
             <tr>
                 <th scope="col">Disco</th>
@@ -88,7 +98,8 @@ require RAIZ . '/includes/cabecera.php';
                             </span>
                         </div>
                     </td>
-                    <td class="num"><?= precio($linea['precio']) ?></td>
+                    <?php // data-etiqueta: en el móvil la cabecera de la tabla no se ve y se escribe al lado del número ?>
+                    <td class="num" data-etiqueta="Precio"><?= precio($linea['precio']) ?></td>
                     <td>
                         <form class="en-linea" method="post">
                             <?= campo_csrf() ?>
@@ -103,7 +114,7 @@ require RAIZ . '/includes/cabecera.php';
                             <p class="error">Solo quedan <?= e($linea['stock']) ?></p>
                         <?php endif; ?>
                     </td>
-                    <td class="num"><?= precio($linea['subtotal']) ?></td>
+                    <td class="num" data-etiqueta="Subtotal"><?= precio($linea['subtotal']) ?></td>
                     <td>
                         <form class="en-linea" method="post">
                             <?= campo_csrf() ?>
@@ -128,12 +139,13 @@ require RAIZ . '/includes/cabecera.php';
     <div class="acciones-carrito">
         <a href="<?= e(url()) ?>">Seguir comprando</a>
         <?php if (usuario_actual()): ?>
-            <form method="post" action="<?= e(url('finalizar.php')) ?>">
-                <?= campo_csrf() ?>
-                <button type="submit" class="boton boton--acento">Finalizar pedido</button>
-            </form>
+            <?php // Es un enlace (GET): finalizar.php enseña primero un resumen y el pedido se crea al confirmar ?>
+            <a class="boton boton--acento" href="<?= e(url('finalizar.php')) ?>">Finalizar pedido</a>
         <?php else: ?>
-            <p><a class="boton" href="<?= e(url('login.php')) ?>">Entra para finalizar el pedido</a></p>
+            <p class="acciones-carrito__entrar">
+                <a class="boton boton--acento" href="<?= e(url('login.php')) ?>">Entra para finalizar el pedido</a>
+                <span>o <a href="<?= e(url('registro.php')) ?>">crea una cuenta</a></span>
+            </p>
         <?php endif; ?>
     </div>
 <?php endif; ?>

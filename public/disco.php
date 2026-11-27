@@ -7,21 +7,24 @@ if (!$disco) {
     mostrar_error(404, 'Ese disco no existe o ya no está en el catálogo.');
 }
 
+$stock = (int) $disco['stock'];
 $enCarrito = carrito_cantidad($disco['id']);
-$disponibles = $disco['stock'] - $enCarrito;
+$disponibles = $stock - $enCarrito;
 
 $titulo = $disco['titulo'] . ' - ' . $disco['artista'];
+$seccion = 'catalogo';
 require RAIZ . '/includes/cabecera.php';
 ?>
 <p class="miga"><a href="<?= e(url('?genero=' . $disco['genero_id'])) ?>">&larr; <?= e($disco['genero']) ?></a></p>
 
 <article class="detalle">
-    <img class="detalle__portada" src="<?= e(url('img/portadas/' . $disco['portada'])) ?>"
-         alt="Portada de <?= e($disco['titulo']) ?>" width="300" height="300">
+    <div class="detalle__portada">
+        <?= portada($disco) ?>
+    </div>
 
     <div class="detalle__info">
-        <p class="detalle__artista"><?= e($disco['artista']) ?></p>
         <h1><?= e($disco['titulo']) ?></h1>
+        <p class="detalle__artista"><?= e($disco['artista']) ?></p>
 
         <dl class="datos">
             <dt>Género</dt><dd><?= e($disco['genero']) ?></dd>
@@ -35,7 +38,7 @@ require RAIZ . '/includes/cabecera.php';
 
         <p class="detalle__precio etiqueta-precio"><?= precio($disco['precio']) ?></p>
 
-        <?php if ($disco['stock'] == 0): ?>
+        <?php if ($stock === 0): ?>
             <p class="agotado">Agotado. Vuelve a mirar en unos días.</p>
         <?php elseif ($disponibles <= 0): ?>
             <p>Ya tienes en el carrito todas las unidades que nos quedan.
@@ -52,7 +55,7 @@ require RAIZ . '/includes/cabecera.php';
                 <button type="submit" class="boton boton--acento">Añadir al carrito</button>
             </form>
             <p class="nota">
-                <?= $disco['stock'] == 1 ? 'Queda 1 unidad.' : 'Quedan ' . e($disco['stock']) . ' unidades.' ?>
+                <?= $stock === 1 ? 'Queda 1 unidad.' : 'Quedan ' . e($stock) . ' unidades.' ?>
                 <?php if ($enCarrito > 0): ?>Tienes <?= e($enCarrito) ?> en el carrito.<?php endif; ?>
             </p>
         <?php endif; ?>

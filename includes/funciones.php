@@ -58,6 +58,13 @@ function mensaje_error(array $errores, string $campo): string
     return '<p class="error" id="error-' . e($campo) . '">' . e($errores[$campo]) . '</p>';
 }
 
+// Para los menús: marca el enlace de la página en la que estás.
+// Cada página pone $seccion antes de incluir la cabecera.
+function marcar_actual(string $seccion, string $enlace): string
+{
+    return $seccion === $enlace ? ' aria-current="page"' : '';
+}
+
 function avisar(string $texto, string $tipo = 'ok'): void
 {
     $_SESSION['avisos'][] = ['tipo' => $tipo, 'texto' => $texto];

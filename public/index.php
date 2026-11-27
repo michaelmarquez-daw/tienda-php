@@ -9,11 +9,12 @@ $discos = buscar_discos($pdo, $busqueda, $generoId);
 $hayFiltros = $busqueda !== '' || $generoId !== null;
 
 $titulo = 'Catálogo';
+$seccion = 'catalogo';
 require RAIZ . '/includes/cabecera.php';
 ?>
 <div class="cabeza-catalogo">
     <h1>Catálogo</h1>
-    <p class="nota">Vinilos nuevos y reediciones. Envío en 48 h a toda la península.</p>
+    <p class="nota">Vinilos nuevos y reediciones, todos en LP de 12 pulgadas.</p>
 </div>
 
 <form class="filtros" method="get" action="<?= e(url()) ?>" role="search">
@@ -50,13 +51,13 @@ require RAIZ . '/includes/cabecera.php';
         <?php foreach ($discos as $disco): ?>
             <li class="ficha-mini">
                 <a href="<?= e(url('disco.php?id=' . $disco['id'])) ?>">
-                    <img src="<?= e(url('img/portadas/' . $disco['portada'])) ?>" alt="" width="300" height="300" loading="lazy">
-                    <span class="ficha-mini__artista"><?= e($disco['artista']) ?></span>
+                    <?= portada($disco) ?>
                     <span class="ficha-mini__titulo"><?= e($disco['titulo']) ?></span>
+                    <span class="ficha-mini__artista"><?= e($disco['artista']) ?></span>
                 </a>
                 <p class="ficha-mini__pie">
                     <span class="etiqueta-precio"><?= precio($disco['precio']) ?></span>
-                    <?php if ($disco['stock'] == 0): ?>
+                    <?php if ((int) $disco['stock'] === 0): ?>
                         <span class="agotado">Agotado</span>
                     <?php else: ?>
                         <span class="genero"><?= e($disco['genero']) ?></span>

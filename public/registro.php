@@ -40,11 +40,17 @@ if (es_post()) {
 }
 
 $titulo = 'Crear cuenta';
+$seccion = 'registro';
 require RAIZ . '/includes/cabecera.php';
 ?>
 <div class="formulario-estrecho">
     <h1>Crear cuenta</h1>
     <p class="nota">Solo pedimos lo necesario para gestionar tus pedidos.</p>
+
+    <?php // Resumen con role="alert": el lector de pantalla avisa nada más recargar la página ?>
+    <?php if ($errores): ?>
+        <p class="aviso aviso--error" role="alert">Revisa los campos marcados.</p>
+    <?php endif; ?>
 
     <form method="post" novalidate>
         <?= campo_csrf() ?>

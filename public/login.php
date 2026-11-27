@@ -16,17 +16,19 @@ if (es_post()) {
     // Mismo mensaje si falla el email o la contraseña, para no dar pistas de qué cuentas existen
     if ($usuario && is_string($clave) && password_verify($clave, $usuario['password_hash'])) {
         iniciar_sesion($usuario);
-        avisar("Hola de nuevo, {$usuario['nombre']}.");
-
         if ($usuario['rol'] === 'admin') {
+            // El usuario admin se llama "Administración": "Hola de nuevo, Administración" sonaba raro
+            avisar('Has entrado en la administración.');
             redirigir('admin/');
         }
+        avisar("Hola de nuevo, {$usuario['nombre']}.");
         redirigir(carrito() ? 'carrito.php' : '');
     }
     $error = 'Email o contraseña incorrectos.';
 }
 
 $titulo = 'Entrar';
+$seccion = 'entrar';
 require RAIZ . '/includes/cabecera.php';
 ?>
 <div class="formulario-estrecho">
