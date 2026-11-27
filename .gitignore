@@ -1,0 +1,14 @@
+# Notas personales, no van al repositorio
+EXPLICACION.md
+
+# Editores
+.idea/
+.vscode/
+
+# Sistema
+Thumbs.db
+.DS_Store
+
+# Logs y restos de pruebas
+*.log
+cookies*.txt

@@ -1,0 +1,2 @@
+# Si se copia el proyecto entero a htdocs, que Apache no sirva esta carpeta
+Require all denied
